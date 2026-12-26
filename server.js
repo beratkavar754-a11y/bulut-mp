@@ -70,6 +70,17 @@ io.on("connection", (socket) => {
     });
   }
 
+  socket.on("chat", (d) => {
+    if (!d || typeof d.text !== "string") return;
+    const text = d.text.trim().slice(0, 140);
+    if (!text) return;
+    const room = String(d.room || currentRoom || "oda1").trim() || "oda1";
+    const id = String(d.id || clientId);
+    const name = String(d.name || `Oyuncu_${id.slice(0, 4)}`).trim().slice(0, 24) || `Oyuncu_${id.slice(0, 4)}`;
+    const payload = { id, name, room, text, t: Date.now() };
+    socket.to(room).emit("chat", payload);
+  });
+
   socket.on("disconnect", () => {
     const roomMap = rooms.get(currentRoom);
     if (roomMap) roomMap.delete(clientId);
